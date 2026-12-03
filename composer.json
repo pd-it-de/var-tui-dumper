@@ -1,0 +1,35 @@
+{
+    "name": "pd-it-de/var-tui-dumper",
+    "description": "Browse Symfony VarDumper server dumps in an interactive terminal",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "authors": [{"name": "Peter Dietrich"}],
+    "require": {
+        "php": ">=8.4.1",
+        "revolt/event-loop": "^1.0",
+        "symfony/console": "^8.1",
+        "symfony/debug-bundle": "^8.1",
+        "symfony/dependency-injection": "^8.1",
+        "symfony/http-kernel": "^8.1",
+        "symfony/tui": "~8.1.9 || ~8.2.0",
+        "symfony/var-dumper": "^8.1"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^12.5",
+        "symfony/framework-bundle": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {"PdIt\\VarTuiDumperBundle\\": "src/"}
+    },
+    "autoload-dev": {
+        "psr-4": {"PdIt\\VarTuiDumperBundle\\Tests\\": "tests/"}
+    },
+    "scripts": {
+        "analyse": "phpstan analyse",
+        "lint": "php-cs-fixer check --diff",
+        "fix": "php-cs-fixer fix",
+        "test": "phpunit --bootstrap vendor/autoload.php tests"
+    }
+}
