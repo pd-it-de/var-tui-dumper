@@ -36,7 +36,7 @@ final class TestKernel extends Kernel
 
     public function getCacheDir(): string
     {
-        return __DIR__.'/../var/cache/'.$this->getEnvironment();
+        return (getenv('VAR_TUI_TEST_CACHE_DIR') ?: __DIR__.'/../var/cache').'/'.$this->getEnvironment();
     }
 
     public function getLogDir(): string

@@ -1,4 +1,5 @@
 """Linux PTY smoke test. Run from the package root after composer install."""
+import errno
 import fcntl
 import os
 import pty
@@ -7,6 +8,7 @@ import signal
 import socket
 import struct
 import subprocess
+import tempfile
 import termios
 import time
 
@@ -18,7 +20,15 @@ def read_until(fd, marker):
         remaining = deadline - time.monotonic()
         if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
             raise AssertionError(f"Missing {marker!r} in {output[-2000:]!r}")
-        output.extend(os.read(fd, 16384))
+        try:
+            chunk = os.read(fd, 16384)
+        except OSError as error:
+            if error.errno != errno.EIO:
+                raise
+            chunk = b""
+        if not chunk:
+            raise AssertionError(f"Terminal closed before {marker!r}. Last output: {output[-2000:]!r}")
+        output.extend(chunk)
 
 
 def run_session(env, send_dumps):
@@ -54,6 +64,13 @@ if __name__ == "__main__":
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    env = dict(os.environ, TERM="xterm-256color", VAR_DUMPER_SERVER=f"127.0.0.1:{port}")
-    run_session(env, send_dumps=False)
-    run_session(env, send_dumps=True)
+    # DebugBundle can compile the dump destination into the cached container.
+    with tempfile.TemporaryDirectory() as cache_dir:
+        env = dict(
+            os.environ,
+            TERM="xterm-256color",
+            VAR_DUMPER_SERVER=f"127.0.0.1:{port}",
+            VAR_TUI_TEST_CACHE_DIR=cache_dir,
+        )
+        run_session(env, send_dumps=False)
+        run_session(env, send_dumps=True)
